@@ -1,12 +1,28 @@
 from ..domain import InputError, ApprovedRecipes, integer
+from ..glaze_notation.naming import whole_matches
 from .contracts import ordered
 from .ranking_signals import search
+
+
+def name_scoped_records(query, records):
+    """Restrict an explicit whole-name reading to the archived whole name.
+
+    Records that only exist as the slash sides (recalled by splitting the
+    notation) are removed before search, so they can never enter the order.
+    """
+    whole_groups = [group for group in query.firing_brief.get('_slash_names', ())
+                    if group.get('mode') == 'whole']
+    if not whole_groups:
+        return tuple(records)
+    return tuple(record for record in records
+                 if any(whole_matches(record.label, group['text']) for group in whole_groups))
 
 
 def retrieve(query, source, allowed, frame):
     if source.recipe_revision != frame.recipe_revision:
         raise InputError('retrieval received a different release')
-    visible = ApprovedRecipes(source.recipe_revision, tuple(allowed), source.kiln_facts, source.trial_notices)
+    records = name_scoped_records(query, allowed)
+    visible = ApprovedRecipes(source.recipe_revision, records, source.kiln_facts, source.trial_notices)
     section = frame.data.get('config', {}).get('retrieval', {})
     if not isinstance(section, dict):
         raise InputError('invalid retrieval settings')
@@ -29,7 +45,8 @@ def _recall_report(query, source, allowed, frame):
 
     if source.recipe_revision != frame.recipe_revision:
         raise InputError('cannot compare different index revisions')
-    visible = ApprovedRecipes(source.recipe_revision, tuple(allowed), source.kiln_facts, source.trial_notices)
+    records = name_scoped_records(query, allowed)
+    visible = ApprovedRecipes(source.recipe_revision, records, source.kiln_facts, source.trial_notices)
     section = frame.data.get('config', {}).get('retrieval', {})
     details = inspect_recall(query, visible, section)
     details['generation'] = visible.recipe_revision.generation

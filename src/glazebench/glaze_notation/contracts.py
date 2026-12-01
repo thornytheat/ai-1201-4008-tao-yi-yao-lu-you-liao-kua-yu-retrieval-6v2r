@@ -100,4 +100,7 @@ def operating_context(submitted):
     if 'sample_count' in submitted:
         sample_count = submitted['sample_count']
         checked['sample_count'] = integer(sample_count, 'sample count', 1, 100)
+    for key in ('trial_order', 'order_id', 'trial_sheet', 'sheet_id'):
+        if key in submitted and submitted[key] not in ('', None):
+            checked[key] = wording(submitted[key], key, 80)
     return checked

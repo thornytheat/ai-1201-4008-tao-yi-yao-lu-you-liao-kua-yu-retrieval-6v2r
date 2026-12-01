@@ -4,7 +4,7 @@
 
 | 模块 | 业务模块 | 功能 | 核心代码 | 单元测试 |
 |---|---|---|---|---|
-| M1 | glaze_notation | 解析请求、约束与可检索词 | `src/glazebench/glaze_notation/interpretation.py` | `tests/test_glaze_notation.py` |
+| M1 | glaze_notation | 解析请求、约束与可检索词 | `src/glazebench/glaze_notation/interpretation.py`、`src/glazebench/glaze_notation/naming.py` | `tests/test_glaze_notation.py`、`tests/test_slash_reading.py` |
 | M2 | kiln_readings | 按发布时钟选择当前版本 | `src/glazebench/kiln_readings/selection.py` | `tests/test_kiln_readings.py` |
 | M3 | pigment_channels | 编制候选与来源证据 | `src/glazebench/pigment_channels/ranking_signals.py` | `tests/test_pigment_channels.py` |
 | M4 | firing_match | 过滤不符合执行约束的记录 | `src/glazebench/firing_match/restrictions.py` | `tests/test_firing_match.py` |
@@ -23,5 +23,6 @@
 | TRAP-23 | 临时限制结束时刻 | 相邻窗口被重复禁用 | 使用半开窗口 | `src/glazebench/firing_match/contracts.py` | `tests/test_firing_match.py::TestGate::test_half_open_control_window` |
 | TRAP-19 | 全局和单记录限制同时命中 | 规则顺序改变处理结果 | 统一按阶段过滤并对结果归因 | `src/glazebench/firing_match/service.py` | `tests/test_firing_match.py::TestGate::test_overlapping_rules_are_order_independent` |
 | TRAP-53 | 长短和空查询混合批请求 | 候选统计相互影响 | 独立计算候选和排序证据 | `src/glazebench/tile_trial/service.py` | `tests/test_tile_trial.py::TestWorkflow::test_online_and_separate_batch_agree` |
+| TRAP-55 | 「灰蓝/Celadon」斜杠名的整名读法与任选读法指向不同试片 | 只认整名会漏掉把斜线当任选的来单；拆开召回会把整名老档污染进单；重试可能重复签发 | 归一化识别斜杠名与显式读法标记；任选且两侧合格时按侧覆盖、名额足则完整带回两侧试片；整名在检索范围与回执双层排除拆分校验；未标明且试片分歧时默认 `ambiguous-slash-reading` 暂缓，可配 `conflict_policy` 签批；请求指纹与试烧单号双重幂等 | `src/glazebench/glaze_notation/naming.py`、`src/glazebench/tile_trial/outcome.py`、`src/glazebench/tile_trial/service.py` | `tests/test_slash_reading.py` |
 
 运营员可使用 inspect 查看切换前后的诊断。人工处理、禁售和权限缺失由服务使用同一套查询链路产生。

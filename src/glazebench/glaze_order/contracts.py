@@ -9,6 +9,9 @@ class Selection:
     accepted_glazes: tuple
     substitute_summary: dict = field(default_factory=dict)
     cause: str = ''
+    # Ranked candidates beyond the requested quota; the receipt planner uses
+    # them to keep every slash side represented when the quota is sufficient.
+    backups: tuple = ()
 
     @classmethod
     def absent(cls, cause, **contextual):

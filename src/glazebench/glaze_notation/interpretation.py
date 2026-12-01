@@ -1,6 +1,7 @@
 from dataclasses import dataclass
-from ..domain import InputError, integer, object_value, rows, terms, wording
+from ..domain import InputError, integer, object_value, rows, terms, tokens, wording
 from .contracts import Expansion, Window
+from .naming import conflict_policy, resolve_notation, term_is_marked
 
 
 @dataclass(frozen=True)
@@ -38,13 +39,30 @@ def active_table(frame, at, region):
     return live, errors
 
 
-def interpret(query, frame, hint):
+def interpret(query, frame, hint, notation_context=None):
     region = wording(query.firing_brief.get('zone', ''), 'zone', 64)
     rules, diagnostics = active_table(frame, query.at, region)
+
+    # Slash notation ("灰蓝/Celadon") has a whole-name reading and an
+    # either-side reading.  Resolve the explicit reading marker before the
+    # dictionary rewrite so marker words never become search terms.
+    context_for_notation = query.firing_brief if notation_context is None else notation_context
+    slash_groups, marker_spans, forced_reading = resolve_notation(query.text, context_for_notation)
+    token_spans = tokens(query.text)
+    marked_indices = {
+        index for index, span in enumerate(token_spans)
+        if term_is_marked((span.start, span.end), marker_spans)
+    }
+    if slash_groups:
+        diagnostics.append(f"slash-reading:{forced_reading or 'open'}")
+
     original = query.glaze_keywords
     rewritten = []
     location = 0
     while location < len(original):
+        if location in marked_indices:
+            location += 1
+            continue
         best = next((rule for rule in rules if original[location:location+len(rule.source)] == rule.source), None)
         if best is None:
             rewritten.append(original[location])
@@ -56,7 +74,17 @@ def interpret(query, frame, hint):
             diagnostics.append('dictionary-rewrite')
     if not rewritten:
         diagnostics.append('empty-search')
-    firing_brief = query.firing_brief | {'zone':region}
+    slash_data = tuple(
+        {'text': group.text, 'parts': group.parts, 'start': group.start, 'end': group.end,
+         'mode': group.mode, 'quoted': group.quoted}
+        for group in slash_groups
+    )
+    firing_brief = query.firing_brief | {
+        'zone': region,
+        '_slash_names': slash_data,
+        '_slash_reading': forced_reading,
+        '_slash_conflict_policy': conflict_policy(frame) if slash_groups else 'manual-review',
+    }
     return Expansion(tuple(rewritten), tuple(sorted(set(diagnostics)))), firing_brief
 
 

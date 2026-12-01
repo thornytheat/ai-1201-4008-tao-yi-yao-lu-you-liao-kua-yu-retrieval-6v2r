@@ -8,6 +8,17 @@
 `POST /substitute/batch` 接收最多 30 个无会话请求，返回逐条结果与汇总。
 `POST /substitute/inspect` 返回查询归一、来源、许可过滤、召回和排序的统计，需要运营角色。
 
+## 斜杠名称（如「灰蓝/Celadon」）
+
+斜杠连接的釉名有两种读法，入口在查询归一阶段解析，并贯穿召回与回执签发：
+
+- **整名（whole）**：斜杠串是档案中的一个完整釉名（`label` 归一化后与整串相等）。请求用文字标记 `整名`/`全名`/`whole`/`exact`、上下文键 `slash_reading`/`name_reading`/`name_mode`（值 `whole`/`整名` 等）或给整串加引号标明。此读法下检索只保留整名记录，**拆开斜杠才召回的两侧釉不得进入回执**；`inspect` 的 `slash_names[].mode` 为 `whole`。
+- **任选（either）**：斜杠两侧是可任选的两个名称。请求用 `任选`/`任一`/`二选一`/`either`、上下文读数 `either`/`任选` 或布尔 `alternatives: true` 标明。两侧都有通过窑温、泥体、釉面和试片时效核验的合格试片时，只要 `limit` 给足（合格条数不超过名额），在线回执的 `items` 必须完整带回两侧试片；名额不足时按排名保留每侧至少一条代表。
+- **未标明（open）**：系统同时计算两种读法。若两侧读法指向同一组试片，按该组签发；若只有一种读法有合格试片，签发可行的一组；若两种读法指向不同试片，默认 **暂缓签发**，回执为 `status: manual-review`、`checks: ["ambiguous-slash-reading"]`，`details.readings` 完整列出整名与两侧各自的候选批次。档案配置 `config.slash_reading.conflict_policy` 可改为 `prefer-whole` 或 `prefer-either`，使系统按指定读法直接签批。
+- 文字与上下文给出互相冲突的读法标记时，请求按 `InputError` 返回 400。
+
+同一试烧单的幂等：相同请求重放由回执存储按请求指纹去重，重试返回同一回执、不新增签发。请求上下文带 `trial_order`（或 `order_id`/`trial_sheet`/`sheet_id`）时，回执身份以该试烧单号为准，即使重试改变 `session`/`turn`、时钟或名额，也只签发一次。
+
 ## 发布与回滚
 
 `POST /publications` 需要 `expected_cursor`、`effective` 和 `patch`。

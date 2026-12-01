@@ -1,7 +1,24 @@
 from collections import Counter
-from ..domain import InputError, fingerprint
+from ..domain import InputError, fingerprint, wording
 from .contracts import Instruction, serialized
 from .outcome import checks_for, issue, ops_check
+
+
+ORDER_KEY_FIELDS = ('trial_order', 'order_id', 'trial_sheet', 'sheet_id')
+
+
+def business_order_key(query):
+    """Stable identity of the trial-firing sheet behind a request.
+
+    When the caller supplies an order id, retries of that same sheet resolve
+    to the sealed receipt even if volatile fields (turn, clock, quota) differ.
+    """
+    brief = query.firing_brief
+    for field in ORDER_KEY_FIELDS:
+        value = brief.get(field)
+        if value not in ('', None):
+            return wording(value, field, 80)
+    return ''
 
 
 def finalize(query, ordering, source, frame, explanations, denials):
@@ -19,8 +36,13 @@ def finalize(query, ordering, source, frame, explanations, denials):
 
 
 def receipt_identity(raw, query, recipe_revision):
-    audience = query.actor.key,tuple(sorted(query.actor.roles)),query.actor.operator
-    return fingerprint([audience,recipe_revision.cursor,query.at,raw])
+    audience = query.actor.key, tuple(sorted(query.actor.roles)), query.actor.operator
+    order_key = business_order_key(query)
+    if order_key:
+        # One trial sheet -> one issuance; a retry must never seal a second
+        # receipt for the same order even across a session/turn retry.
+        return fingerprint(['trial-firing-order', audience, order_key])
+    return fingerprint([audience, recipe_revision.cursor, query.at, raw])
 
 
 def audit_receipt(payload):

@@ -19,6 +19,48 @@
     },
     "limit": 4
   },
+  "slash_either_request": {
+    "text": "灰蓝/Celadon 任选",
+    "context": {
+      "fit": "oxidation",
+      "range": [
+        1200,
+        1220
+      ],
+      "clay": "smooth-stoneware",
+      "finish": "satin",
+      "zone": "shared-kiln"
+    },
+    "limit": 4
+  },
+  "slash_whole_request": {
+    "text": "灰蓝/Celadon 整名",
+    "context": {
+      "fit": "oxidation",
+      "range": [
+        1200,
+        1220
+      ],
+      "clay": "smooth-stoneware",
+      "finish": "satin",
+      "zone": "shared-kiln"
+    },
+    "limit": 4
+  },
+  "slash_open_request": {
+    "text": "灰蓝/Celadon",
+    "context": {
+      "fit": "oxidation",
+      "range": [
+        1200,
+        1220
+      ],
+      "clay": "smooth-stoneware",
+      "finish": "satin",
+      "zone": "shared-kiln"
+    },
+    "limit": 4
+  },
   "initial": {
     "records": [
       {
@@ -115,6 +157,108 @@
           "trial_at": 11100,
           "zone": "shared-kiln",
           "distance": 20
+        }
+      },
+      {
+        "id": "glz-81",
+        "label": "灰蓝/Celadon",
+        "group": "slash-name",
+        "text": "灰蓝/Celadon 整名釉",
+        "tags": [
+          "灰蓝",
+          "celadon",
+          "whole-name"
+        ],
+        "roles": [],
+        "begin": 9600,
+        "until": 21600,
+        "updated": 9950,
+        "meta": {
+          "profiles": [
+            "oxidation"
+          ],
+          "range": [
+            1180,
+            1240
+          ],
+          "tile_ref": "SL-W-01",
+          "lot": "SL-BW1",
+          "clay_bodies": [
+            "smooth-stoneware"
+          ],
+          "finish": "satin",
+          "trial_at": 11800,
+          "quality": 0.91,
+          "checks": 12,
+          "zone": "shared-kiln",
+          "distance": 4
+        }
+      },
+      {
+        "id": "glz-82",
+        "label": "灰蓝",
+        "group": "blue-grey",
+        "text": "灰蓝 试烧釉",
+        "tags": [
+          "灰蓝",
+          "blue-grey"
+        ],
+        "roles": [],
+        "begin": 9600,
+        "until": 21600,
+        "updated": 9950,
+        "meta": {
+          "profiles": [
+            "oxidation"
+          ],
+          "range": [
+            1160,
+            1250
+          ],
+          "tile_ref": "SL-G-01",
+          "lot": "SL-BG1",
+          "clay_bodies": [
+            "smooth-stoneware"
+          ],
+          "finish": "satin",
+          "trial_at": 11700,
+          "quality": 0.86,
+          "checks": 9,
+          "zone": "shared-kiln",
+          "distance": 7
+        }
+      },
+      {
+        "id": "glz-83",
+        "label": "Celadon",
+        "group": "green",
+        "text": "Celadon grey-blue side glaze",
+        "tags": [
+          "celadon"
+        ],
+        "roles": [],
+        "begin": 9600,
+        "until": 21600,
+        "updated": 9950,
+        "meta": {
+          "profiles": [
+            "oxidation"
+          ],
+          "range": [
+            1190,
+            1230
+          ],
+          "tile_ref": "SL-C-01",
+          "lot": "SL-BC1",
+          "clay_bodies": [
+            "smooth-stoneware"
+          ],
+          "finish": "satin",
+          "trial_at": 11600,
+          "quality": 0.88,
+          "checks": 10,
+          "zone": "shared-kiln",
+          "distance": 6
         }
       },
       {

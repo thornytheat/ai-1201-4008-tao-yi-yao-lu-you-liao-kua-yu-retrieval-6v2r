@@ -32,7 +32,8 @@ def choose(query, offers, source, tune, config):
     if not ranked:
         return Selection.absent('no-inspection-support', rejected=rejected)
     ranked.sort(key=lambda hit:(-hit.score, hit.record.key))
-    return Selection(tuple(ranked[:query.limit]), {'rejected':rejected})
+    return Selection(tuple(ranked[:query.limit]), {'rejected':rejected},
+                     backups=tuple(ranked[query.limit:]))
 
 
 def decision_metrics(query, selected, tuning):
